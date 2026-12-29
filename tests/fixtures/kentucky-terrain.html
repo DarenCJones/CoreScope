@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kentucky terrain fixture</title>
+<link rel="stylesheet" href="../../public/vendor/leaflet-1.9.4/leaflet.css">
+<link rel="stylesheet" href="../../public/style.css">
+<link rel="stylesheet" href="../../public/route-los.css">
+<link rel="stylesheet" href="../../public/ky-terrain.css">
+<style>
+  body { margin:0; }
+  #fixtureHeader {height:48px;padding:12px;box-sizing:border-box;background:var(--bg-card);color:var(--text-primary);font:14px sans-serif;}
+  #liveMap {height:calc(100vh - 48px);background:repeating-linear-gradient(0deg,transparent,transparent 49px,var(--border) 50px),repeating-linear-gradient(90deg,var(--bg-primary),var(--bg-primary) 49px,var(--border) 50px);}
+</style>
+<div id="fixtureHeader">Kentucky terrain fixture · synthetic elevations · no live mesh data</div>
+<div id="liveMap"></div>
+<script src="../../public/vendor/leaflet-1.9.4/leaflet.js"></script>
+<script src="../../public/deployment.js"></script>
+<script src="../../public/api-base.js"></script>
+<script src="../../public/los.js"></script>
+<script src="../../public/ky-terrain-loader.js?v=fixture"></script>
+<script>
+  // Local UI fixture: real Leaflet and profile code, deterministic elevation response.
+  window.fixtureRequests = [];
+  window.fixtureFailure = false;
+  CSApi.externalJSON = async function(address) {
+    const request = new URL(address);
+    window.fixtureRequests.push(address);
+    if (window.fixtureFailure) throw new Error('Fixture elevation service unavailable <img src=x onerror=alert(1)>');
+    const geometry = JSON.parse(request.searchParams.get('geometry'));
+    const ends = geometry.paths[0];
+    const count = Number(request.searchParams.get('sampleCount'));
+    return { samples:Array.from({length:count},(_,i)=>{
+      const t=i/(count-1);
+      return {locationId:i,value:150+70*Math.sin(Math.PI*t)**8,
+        location:{x:ends[0][0]+t*(ends[1][0]-ends[0][0]),y:ends[0][1]+t*(ends[1][1]-ends[0][1])}};
+    })};
+  };
+  window.fixtureMap = L.map('liveMap',{zoomControl:true}).setView([38.04,-84.50],12);
+</script>
+</html>

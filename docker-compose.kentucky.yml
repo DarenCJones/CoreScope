@@ -1,0 +1,16 @@
+# Copy config.kentucky.example.json to config.json and configure MQTT locally.
+services:
+  corescope:
+    build: .
+    restart: unless-stopped
+    mem_limit: 4g
+    memswap_limit: 4g
+    ports:
+      - "8095:80"
+      - "1883:1883"
+    volumes:
+      - ./data:/app/data
+      - ./config.json:/app/config.json:ro
+      - caddy-data:/data/caddy
+volumes:
+  caddy-data:

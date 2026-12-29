@@ -1,0 +1,33 @@
+{
+  "captured": "2026-12-29",
+  "upstream": "Kpa-clawbot/CoreScope",
+  "baseCommit": "e4add9b8cfd915a3dd17ce4b374d34127f777cfc",
+  "deployedCommit": "unknown",
+  "files": [
+    {
+      "file": "index.html",
+      "bytes": 27222,
+      "sha256": "a03c65088dc701aeacc21bfb52b75c108a7b9454efe6d58162bfdbcfd71ce1e2"
+    },
+    {
+      "file": "ky-terrain-profile.js",
+      "bytes": 24121,
+      "sha256": "758ccfb12fbeda28b7f4ffb8f79d6027c0fa2aa1b6e76ae097ddf1388de494b9"
+    },
+    {
+      "file": "ky-terrain-loader.js",
+      "bytes": 547,
+      "sha256": "8a147baa417654f9a4fcef6bb6fd25c56c971feae869a4b2c014130b5ad013e1"
+    },
+    {
+      "file": "map-tile-providers.js",
+      "bytes": 91869,
+      "sha256": "14d80c1dd023d0c5ea863f2dd331d08e945029790f4de56ee9ea379780a5c640"
+    },
+    {
+      "file": "client-config.json",
+      "bytes": 1385,
+      "sha256": "323218ded8acbdab5a6e62e7ad815d62f0f8a3c2ae5a6b8151e9627fb92f712f"
+    }
+  ]
+}

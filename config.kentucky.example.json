@@ -1,0 +1,45 @@
+{
+  "port": 3000,
+  "mqtt": {
+    "broker": "mqtt://localhost:1883",
+    "topic": "meshcore/+/+/packets"
+  },
+  "map": {
+    "tiles": {
+      "custom": [
+        {
+          "attribution": "KyFromAbove / Kentucky DGI",
+          "category": "satellite",
+          "format": "raster",
+          "id": "kyfromabove",
+          "label": "KyFromAbove - 3 Inch Imagery",
+          "maxZoom": 21,
+          "overlay": true,
+          "type": "any",
+          "url": "https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_Imagery_Phase3_3IN_WGS84WM/MapServer/tile/{z}/{y}/{x}"
+        },
+        {
+          "attribution": "Esri, Maxar, Earthstar Geographics, GIS User Community",
+          "category": "satellite",
+          "format": "raster",
+          "id": "esri-world",
+          "label": "Esri World Imagery",
+          "maxZoom": 21,
+          "type": "any",
+          "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        }
+      ],
+      "darkDefault": "custom-esri-world",
+      "lightDefault": "custom-esri-world"
+    }
+  },
+  "runtime": {
+    "maxMemoryMB": 1706
+  },
+  "packetStore": {
+    "maxMemoryMB": 256,
+    "estimatedPacketBytes": 450,
+    "retentionHours": 24,
+    "hotStartupHours": 1
+  }
+}

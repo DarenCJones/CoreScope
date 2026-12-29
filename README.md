@@ -1,5 +1,19 @@
 # CoreScope
 
+## Kentucky terrain and imagery fork
+
+This fork preserves the terrain and map additions from DarenCJones's deployment:
+
+- Two-point KYFromAbove bare-earth terrain profiles, adjustable antenna heights, imperial readouts, true-north bearings, Fresnel clearance and linked obstruction markers.
+- KyFromAbove 3-inch imagery, Esri World Imagery, Kentucky roads and names, and county boundaries and names.
+- A draggable, resizable profile panel on Map and Live, including mobile layout support.
+- An example Unraid profile with a 4 GiB container cap and a 24-hour in-memory history window.
+
+Read the [complete change inventory, calculations and data sources](docs/fork/kentucky-customizations.md). Use [config.kentucky.example.json](config.kentucky.example.json) and [docker-compose.kentucky.yml](docker-compose.kentucky.yml) to enable the full profile. Imagery is streamed from its credited providers. The radio-path calculation engine is inherited from upstream CoreScope.
+
+---
+
+
 [![Go Server Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Kpa-clawbot/CoreScope/badges/go-server-coverage.json)](https://github.com/Kpa-clawbot/CoreScope/actions/workflows/deploy.yml)
 [![Go Ingestor Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Kpa-clawbot/CoreScope/badges/go-ingestor-coverage.json)](https://github.com/Kpa-clawbot/CoreScope/actions/workflows/deploy.yml)
 [![E2E Tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Kpa-clawbot/CoreScope/badges/e2e-tests.json)](https://github.com/Kpa-clawbot/CoreScope/actions/workflows/deploy.yml)

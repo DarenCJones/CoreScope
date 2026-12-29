@@ -1,0 +1,15 @@
+/* Imported terrain palette; tokens can be overridden by a theme. */
+:root {
+  --ky-terrain-color-0: #38bdf8;
+  --ky-terrain-color-1: #ffffff;
+  --ky-terrain-color-2: #ef4444;
+  --ky-terrain-color-3: #f59e0b;
+  --ky-terrain-color-4: #1b1b32;
+  --ky-terrain-color-5: #f0f4f8;
+  --ky-terrain-color-6: #52617a;
+  --ky-terrain-color-7: #0008;
+  --ky-terrain-color-8: #64748b;
+  --ky-terrain-color-9: #80808018;
+  --ky-terrain-color-10: #263449;
+  --ky-terrain-panel-text: white;
+}

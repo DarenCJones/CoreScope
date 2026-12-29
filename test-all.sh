@@ -286,4 +286,6 @@ node tests/unit/test-issue-2444-secondary-map-tile-sync.js
 node tests/unit/test-map-attribution-2441.js
 node tests/unit/test-issue-2461-stale-detail-load.js
 
+node tests/unit/test-kentucky-profile.js
+
 echo "All standalone frontend suites passed"

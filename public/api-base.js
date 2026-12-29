@@ -64,6 +64,18 @@
     return classicBase + '/' + (h && h.charAt(0) !== '#' ? '#' + h : h);
   }
 
+  // Public elevation services are independent of the CoreScope API origin.
+  // Never forward instance cookies or authentication headers to a provider.
+  async function externalJSON(address) {
+    var target = new URL(address);
+    if (target.protocol !== 'https:' || target.username || target.password) {
+      throw new Error('external JSON requires an HTTPS URL without credentials');
+    }
+    var response = await fetch(target.href, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!response.ok) throw new Error('Elevation service HTTP ' + response.status);
+    return response.json();
+  }
+
   window.CSApi = {
     base: base,
     auth: auth,
@@ -79,6 +91,7 @@
     url: url,
     wsUrl: wsUrl,
     fetch: apiFetch,
+    externalJSON: externalJSON,
     postJSON: postJSON,
     classicHref: classicHref
   };

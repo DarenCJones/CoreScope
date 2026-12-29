@@ -540,6 +540,67 @@
       if (_groupOn(OVERLAY_STYLES[k].provider)) o[k] = OVERLAY_STYLES[k];
     }
     for (k in _customOverlays) o[k] = _customOverlays[k];
+    // Enable the Kentucky references with the Kentucky imagery profile.
+    if (_customOverlays['custom-kyfromabove']) {
+    // KY_REFERENCE_OVERLAYS
+    o['ky-roads'] = {
+      provider:'custom',
+      kind:'ky-map-image',
+      label:'Kentucky Roads & Names',
+      url:'https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_Cartobase_WGS84WM/MapServer/export',
+      layers:'show:10,11,12',
+      attribution:'Kentucky DGI / KYTC',
+      minZoom:6,
+      opacity:1,
+      zIndex:OVERLAY_Z+2
+    };
+
+    o['ky-counties'] = {
+      provider:'custom',
+      kind:'ky-map-image',
+      label:'Kentucky Counties & Names',
+      url:'https://kygisserver.ky.gov/arcgis/rest/services/WGS84WM_Services/Ky_CountyLines_WGS84WM/MapServer/export',
+      attribution:'Kentucky DGI',
+      minZoom:6,
+      opacity:1,
+      zIndex:OVERLAY_Z+3,
+      dynamicLayers:[{
+        id:0,
+        source:{type:'mapLayer',mapLayerId:0},
+        drawingInfo:{
+          renderer:{
+            type:'simple',
+            symbol:{
+              type:'esriSFS',
+              style:'esriSFSSolid',
+              color:[0,0,0,0],
+              outline:{
+                type:'esriSLS',
+                style:'esriSLSSolid',
+                color:[255,220,100,255],
+                width:1.5
+              }
+            }
+          },
+          showLabels:true,
+          labelingInfo:[{
+            labelPlacement:'esriServerPolygonPlacementAlwaysHorizontal',
+            labelExpression:'[NAME]',
+            minScale:3000000,
+            maxScale:0,
+            symbol:{
+              type:'esriTS',
+              color:[255,255,255,255],
+              haloColor:[20,25,35,255],
+              haloSize:1.5,
+              font:{family:'Arial',size:10,weight:'bold'}
+            }
+          }]
+        }
+      }]
+    };
+
+    }
     OVERLAYS = o;
     window.MC_TILE_OVERLAYS = o;
   }
@@ -1012,6 +1073,137 @@
    * @param {{pane?: string}} [opts]
    * @returns {L.Layer|null} null when the overlay can't be built here
    */
+  // KY_REFERENCE_IMAGE_BUILDER
+
+  function _kyMapImageLayer(def,options) {
+
+    var ImageLayer = L.Layer.extend({
+
+      initialize:function() {
+        L.setOptions(this,options);
+        this._image=null;
+        this._pending=null;
+      },
+
+      onAdd:function(map) {
+        this._kyMap=map;
+        map.on('moveend resize',this._queue,this);
+        this._renderImage();
+      },
+
+      onRemove:function(map) {
+        map.off('moveend resize',this._queue,this);
+        clearTimeout(this._timer);
+        this._clearImages();
+        this._kyMap=null;
+      },
+
+      _queue:function() {
+        clearTimeout(this._timer);
+        var self=this;
+        this._timer=setTimeout(function(){
+          self._renderImage();
+        },200);
+      },
+
+      _clearImages:function() {
+        var map=this._kyMap;
+        if (!map) return;
+
+        if (this._pending) map.removeLayer(this._pending);
+        if (this._image) map.removeLayer(this._image);
+
+        this._pending=null;
+        this._image=null;
+      },
+
+      _renderImage:function() {
+        var map=this._kyMap;
+        if (!map) return;
+
+        var bounds=map.getBounds();
+        var ky=L.latLngBounds(
+          [36.4,-89.7],[39.2,-81.8]
+        );
+
+        if (map.getZoom()<def.minZoom ||
+            !bounds.intersects(ky)) {
+          this._clearImages();
+          return;
+        }
+
+        var size=map.getSize();
+        if (!size.x || !size.y) return;
+
+        var scale=Math.min(1,4096/size.x,4096/size.y);
+        var sw=L.CRS.EPSG3857.project(bounds.getSouthWest());
+        var ne=L.CRS.EPSG3857.project(bounds.getNorthEast());
+
+        var params=new URLSearchParams({
+          f:'image',
+          format:'png32',
+          transparent:'true',
+          bbox:[sw.x,sw.y,ne.x,ne.y].join(','),
+          bboxSR:'3857',
+          imageSR:'3857',
+          size:[
+            Math.round(size.x*scale),
+            Math.round(size.y*scale)
+          ].join(','),
+          dpi:'96'
+        });
+
+        if (def.layers)
+          params.set('layers',def.layers);
+
+        if (def.dynamicLayers)
+          params.set('dynamicLayers',
+            JSON.stringify(def.dynamicLayers));
+
+        if (this._pending) {
+          map.removeLayer(this._pending);
+          this._pending=null;
+        }
+
+        var self=this;
+
+        var next=L.imageOverlay(
+          def.url+'?'+params.toString(),
+          bounds,{
+            pane:options.pane || 'overlayPane',
+            opacity:0,
+            interactive:false,
+            zIndex:options.zIndex
+          }
+        );
+
+        this._pending=next;
+
+        next.on('load',function() {
+          if (self._pending!==next) return;
+
+          if (self._image)
+            map.removeLayer(self._image);
+
+          self._image=next;
+          self._pending=null;
+
+          next.setOpacity(options.opacity);
+        });
+
+        next.on('error',function() {
+          if (self._pending===next) {
+            self._pending=null;
+            map.removeLayer(next);
+          }
+        });
+
+        next.addTo(map);
+      }
+    });
+
+    return new ImageLayer();
+  }
   window.MC_buildOverlayLayer = function (overlay, opts) {
     opts = opts || {};
     // Ducting draws its own field from /api/ducting: no url and no tile
@@ -1035,6 +1227,9 @@
         if (typeof window.MC_createHillshadeLayer !== 'function') return null;
         o.url = overlay.url;
         layer = window.MC_createHillshadeLayer(o);
+      } else if (overlay.kind === "ky-map-image") {
+        if (opts.pane) o.pane = opts.pane;
+        layer = _kyMapImageLayer(overlay,o);
       } else if (overlay.kind === 'raster') {
         if (overlay.subdomains) o.subdomains = overlay.subdomains;
         if (opts.pane) o.pane = opts.pane;
@@ -1533,6 +1728,9 @@
   // ids are kept, each once, at most one per registered overlay.
   function _readOverlays() {
     var raw = _rawOverlays();
+    if (raw == null && _hasOverlay('custom-kyfromabove')) {
+      raw = JSON.stringify(["custom-kyfromabove", "ky-roads", "ky-counties"]);
+    }
     if (typeof raw !== 'string' || !raw || raw.length > OVERLAYS_RAW_MAX) return [];
     var arr;
     try { arr = JSON.parse(raw); } catch (_) { return []; }
