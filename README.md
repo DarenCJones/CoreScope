@@ -24,7 +24,7 @@ Read the [complete change inventory, calculations and data sources](docs/fork/ke
 
 Self-hosted, open-source MeshCore packet analyzer. Collects MeshCore packets via MQTT, decodes them in real time, and presents a full web UI with live packet feed, interactive maps, channel chat, packet tracing, and per-node analytics.
 
-## ⚡ Performance
+## Performance
 
 The Go backend answers packet queries from an in-memory packet store with 7 indexes (hash, txID, obsID, observer, node, path hop, payload type). Nodes, observers, channel history and single packets no longer in memory are read from SQLite.
 
@@ -39,34 +39,34 @@ The Go backend answers packet queries from an in-memory packet store with 7 inde
 See [docs/performance/](docs/performance/) for benchmark reports as they are added.
 For peak server memory during startup on databases with 150,000 to 7.3 million observations, see [Cold-start memory](docs/deployment.md#cold-start-memory).
 
-## ✨ Features
+## Features
 
-### 📡 Live Trace Map
+### Live Trace Map
 Real-time animated map with packet route visualization, VCR-style playback controls, and a retro LCD clock. Replay the last 24 hours of mesh activity, scrub through the timeline, or watch packets flow live at up to 8× speed.
 
 ![Live VCR playback — watch packets flow across the Bay Area mesh](docs/screenshots/MeshVCR.gif)
 
-### 📦 Packet Feed
+### Packet Feed
 Filterable real-time packet stream with byte-level breakdown, Excel-like resizable columns, and a detail pane. Toggle "My Nodes" to focus on your mesh.
 
 ![Packets view](docs/screenshots/packets1.png)
 
-### 🗺️ Network Overview
+### Network Overview
 At-a-glance mesh stats — node counts, packet volume, observer coverage.
 
 ![Network overview](docs/screenshots/mesh-overview.png)
 
-### 📊 Node Analytics
+### Node Analytics
 Per-node deep dive with interactive charts: activity timeline, packet type breakdown, SNR distribution, hop count analysis, peer network graph, and hourly heatmap.
 
 ![Node analytics](docs/screenshots/node-analytics.png)
 
-### 💬 Channel Chat
+### Channel Chat
 Decoded group messages with sender names, @mentions, timestamps — like reading a Discord channel for your mesh.
 
 ![Channels](docs/screenshots/channels1.png)
 
-### 📱 Mobile Ready
+### Mobile Ready
 Full experience on your phone — proper touch controls, iOS safe area support, and a compact VCR bar.
 
 <img src="docs/screenshots/Live-view-iOS.png" alt="Live view on iOS" width="300">
